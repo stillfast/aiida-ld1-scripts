@@ -3,6 +3,7 @@
 
     python 3-analyze/figures.py
     python 3-analyze/figures.py --paper ../../uranium-ppgen/ai_v1/6p25/figs
+    python 3-analyze/figures.py --ae-only --run-dir path/to/retrieved
 """
 
 from __future__ import annotations
@@ -30,6 +31,10 @@ def main():
     parser.add_argument('--archive', type=pathlib.Path,
                         default=ROOT / 'data/aiida-ld1-6p25.aiida',
                         help='AiiDA SQLite archive used by --radial-only')
+    parser.add_argument('--ae-only', action='store_true',
+                        help='redraw the all-electron radial figure from one run directory, without AiiDA')
+    parser.add_argument('--run-dir', type=pathlib.Path,
+                        help='retrieved run directory holding ld1.wfc, for --ae-only')
     parser.add_argument('--scan-only', action='store_true',
                         help='redraw S1 without AiiDA; default input: tests/data/rlderiv_scan')
     parser.add_argument('--scan-root', type=pathlib.Path,
@@ -41,8 +46,19 @@ def main():
         parser.error('--jump-threshold must be positive and finite.')
 
     out = pathlib.Path(arguments.out) if arguments.out else ROOT / 'data'
-    if arguments.scan_only and arguments.radial_only:
-        parser.error('--scan-only and --radial-only are mutually exclusive.')
+    if sum((arguments.scan_only, arguments.radial_only, arguments.ae_only)) > 1:
+        parser.error('--scan-only, --radial-only and --ae-only are mutually exclusive.')
+    if arguments.ae_only:
+        if arguments.run_dir is None:
+            parser.error('--ae-only needs --run-dir')
+        from aiida_ld1_scripts import report as report_module
+        figure = report_module.figure_radial_ae(
+            report_module._matplotlib(), arguments.run_dir, out / 'fig_radial_ae',
+            formats=('png', 'pdf', 'svg'))
+        if figure is None:
+            parser.error(f'no ld1.wfc in {arguments.run_dir}')
+        print(f'wrote {figure}.{{png,pdf,svg}}')
+        return
     if arguments.radial_only:
         from aiida_ld1_scripts.radial_figure import make_figure
         make_figure(arguments.archive, out)
