@@ -65,6 +65,15 @@ def make_figure(archive: str | Path, out: str | Path) -> dict:
              summary['generation']['wavefunctions'].items()}
     plt = report._matplotlib()
     plt.rcParams['savefig.dpi'] = 600
+    # Match the other manuscript figures (log-derivative, supercell): Arial 8 px.
+    # The defaults in report._matplotlib are DejaVu Sans 9.5 px.
+    plt.rcParams.update({
+        'font.family': 'sans-serif',
+        'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
+        'font.size': 8, 'axes.labelsize': 8,
+        'xtick.labelsize': 8, 'ytick.labelsize': 8,
+        'legend.fontsize': 8,
+    })
     with tempfile.TemporaryDirectory(prefix='ld1-radial-') as name:
         directory = Path(name)
         provenance = extract_generation(archive, directory)

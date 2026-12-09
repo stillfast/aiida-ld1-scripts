@@ -182,7 +182,10 @@ def figure_radial(plt, directory: str | Path, out_base: Path, *, rcuts=None,
         all_electron, _flipped = analysis.align_phase(all_electron, pseudo)
 
         cutoff = rcuts.get(label)
-        name = label if cutoff is None else f'{label} (r$_c$ = {cutoff:.2f} bohr)'
+        # ld1 writes the channel names in upper case (5F, 6P); the manuscript and
+        # every other figure use lower case (5f, 6p).  Data columns stay unchanged.
+        shown = label[0] + label[1:].lower()
+        name = shown if cutoff is None else f'{shown} (r$_c$ = {cutoff:.2f} bohr)'
         shown_ae, shown_ps = all_electron, pseudo
         if log_ordinate:
             shown_ae, shown_ps = np.abs(all_electron), np.abs(pseudo)
